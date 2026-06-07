@@ -1,0 +1,41 @@
+version: "3.8"
+
+services:
+  streambox:
+    build: .
+    container_name: streambox
+    restart: unless-stopped
+
+    ports:
+      - "${PORT:-8096}:80"     # Default port 8096 (sama kayak Jellyfin)
+                                # Ganti di file .env: PORT=9090
+
+    volumes:
+      # Video dari Samba — read only
+      - /mnt/hdd1/media:/videos:ro
+
+      # Data persistent (DB, HLS cache, thumbnails)
+      - streambox-data:/data
+
+    environment:
+      - VIDEO_ROOT=/videos
+      - DB_PATH=/data/streambox.db
+      - HLS_DIR=/data/hls
+      - THUMB_DIR=/data/thumbnails
+
+    # Batasi resource agar tidak ganggu OpenWrt
+    deploy:
+      resources:
+        limits:
+          memory: 768M      # Naikkan dari 512M: cukup untuk transcode + DB + Flask
+          cpus: "1.5"       # Beri 1.5 core: transcode HLS butuh headroom lebih
+
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  streambox-data:
+    driver: local

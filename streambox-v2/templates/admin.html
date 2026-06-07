@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StreamBox Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#07090f;--surf:#0e1118;--surf2:#131a22;--border:rgba(255,255,255,.07);--accent:#e8ff47;--accent2:#47c8ff;--text:#e8eaf0;--muted:#6b7280;--err:#ff6b6b;--ok:#47ffb0}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:0 24px;height:54px;background:rgba(7,9,15,.96);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100;backdrop-filter:blur(12px)}
+.tlogo{font-family:'Syne',sans-serif;font-weight:800;font-size:19px;letter-spacing:-.5px;display:flex;align-items:center;gap:9px}
+.tlogo .ic{width:28px;height:28px;background:var(--accent);border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:13px;color:#000}
+.btn-back{font-size:12px;color:var(--muted);text-decoration:none;display:flex;align-items:center;gap:5px;padding:6px 13px;border:1px solid var(--border);border-radius:8px;transition:.2s}
+.btn-back:hover{color:var(--text);background:var(--surf2)}
+.page{max-width:860px;margin:0 auto;padding:28px 20px}
+h2{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;margin-bottom:4px}
+.sub{color:var(--muted);font-size:13px;margin-bottom:28px}
+.sec{margin-bottom:36px}
+.sec-title{font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:14px;padding-bottom:7px;border-bottom:1px solid var(--border)}
+.card{background:var(--surf);border:1px solid var(--border);border-radius:14px;padding:20px}
+.frow{display:flex;gap:10px;flex-wrap:wrap}
+.ff{flex:1;min-width:150px}
+.ff label{display:block;font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
+.ff input,.ff select{width:100%;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:9px;padding:9px 13px;color:var(--text);font-family:inherit;font-size:13px;outline:none;transition:.2s;appearance:none}
+.ff input:focus,.ff select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(232,255,71,.07)}
+.ff select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 5 5-5' stroke='%236b7280' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px}
+.ff select option{background:#0e1118}
+.btn-add{margin-top:14px;padding:9px 22px;background:var(--accent);color:#000;font-family:'Syne',sans-serif;font-size:13px;font-weight:700;border:none;border-radius:9px;cursor:pointer;transition:.2s}
+.btn-add:hover{transform:translateY(-1px);box-shadow:0 0 18px rgba(232,255,71,.22)}
+.twrap{background:var(--surf);border:1px solid var(--border);border-radius:14px;overflow:hidden}
+table{width:100%;border-collapse:collapse}
+th{font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:left;padding:8px 12px;border-bottom:1px solid var(--border)}
+td{padding:11px 12px;border-bottom:1px solid rgba(255,255,255,.03);vertical-align:middle;font-size:13px}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(255,255,255,.015)}
+.rbadge{display:inline-block;font-size:10px;font-weight:700;border-radius:4px;padding:2px 7px;text-transform:uppercase;letter-spacing:.04em}
+.rbadge.admin{background:rgba(232,255,71,.1);color:var(--accent)}
+.rbadge.user{background:rgba(71,200,255,.08);color:var(--accent2)}
+.btn-del{padding:4px 10px;background:transparent;border:1px solid rgba(255,107,107,.25);color:var(--err);border-radius:6px;cursor:pointer;font-size:11px;transition:.2s}
+.btn-del:hover{background:rgba(255,107,107,.08)}
+.btn-del:disabled{opacity:.25;cursor:not-allowed}
+.btn-pw{padding:4px 10px;background:transparent;border:1px solid var(--border);color:var(--muted);border-radius:6px;cursor:pointer;font-size:11px;transition:.2s;margin-right:5px}
+.btn-pw:hover{background:var(--surf2);color:var(--text)}
+
+/* HLS Jobs table */
+.status-dot{width:7px;height:7px;border-radius:50%;display:inline-block;margin-right:5px}
+.status-dot.done{background:var(--ok)}
+.status-dot.processing{background:var(--accent);animation:blink 1s infinite}
+.status-dot.error{background:var(--err)}
+.status-dot.pending{background:var(--muted)}
+@keyframes blink{0%,100%{opacity:.3}50%{opacity:1}}
+
+/* Faststart btn */
+.btn-action{padding:8px 18px;background:transparent;border:1px solid var(--border);color:var(--text);border-radius:9px;cursor:pointer;font-size:12px;transition:.2s;display:inline-flex;align-items:center;gap:6px}
+.btn-action:hover{background:var(--surf2);border-color:var(--accent);color:var(--accent)}
+.action-desc{font-size:12px;color:var(--muted);margin-top:8px}
+
+/* Toast */
+.toast{position:fixed;bottom:20px;right:20px;z-index:999;background:var(--surf);border:1px solid var(--border);border-radius:10px;padding:12px 18px;font-size:12px;box-shadow:0 8px 28px rgba(0,0,0,.4);transform:translateY(10px);opacity:0;transition:.25s;pointer-events:none}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.ok{border-color:rgba(71,255,176,.3);color:var(--ok)}
+.toast.err{border-color:rgba(255,107,107,.3);color:var(--err)}
+
+/* Modal */
+.mover{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:200;backdrop-filter:blur(4px)}
+.mover.show{display:flex}
+.modal{background:var(--surf);border:1px solid var(--border);border-radius:18px;padding:24px;width:100%;max-width:360px}
+.modal h3{font-family:'Syne',sans-serif;font-weight:700;margin-bottom:14px;font-size:16px}
+.modal input{width:100%;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:9px;padding:10px 13px;color:var(--text);font-family:inherit;font-size:13px;outline:none;margin-bottom:14px}
+.modal input:focus{border-color:var(--accent)}
+.mbtns{display:flex;gap:8px;justify-content:flex-end}
+.btn-cancel{padding:7px 16px;background:transparent;border:1px solid var(--border);color:var(--muted);border-radius:8px;cursor:pointer;font-size:12px}
+.btn-confirm{padding:7px 16px;background:var(--accent);color:#000;border:none;border-radius:8px;cursor:pointer;font-size:12px;font-weight:700}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="tlogo"><div class="ic">▶</div>Admin Panel</div>
+  <a href="/" class="btn-back">← Library</a>
+</header>
+
+<div class="page">
+  <h2>Panel Admin</h2>
+  <p class="sub">Kelola pengguna & monitoring StreamBox</p>
+
+  <!-- ADD USER -->
+  <div class="sec">
+    <div class="sec-title">Tambah Pengguna</div>
+    <div class="card">
+      <div class="frow">
+        <div class="ff"><label>Username</label><input id="nu" type="text" placeholder="username baru"></div>
+        <div class="ff"><label>Password</label><input id="np" type="password" placeholder="password"></div>
+        <div class="ff" style="max-width:130px"><label>Role</label>
+          <select id="nr"><option value="user">User</option><option value="admin">Admin</option></select>
+        </div>
+      </div>
+      <button class="btn-add" onclick="addUser()">+ Tambah User</button>
+    </div>
+  </div>
+
+  <!-- USER LIST -->
+  <div class="sec">
+    <div class="sec-title">Daftar Pengguna</div>
+    <div class="twrap">
+      <table><thead><tr><th>Username</th><th>Role</th><th>Dibuat</th><th>Aksi</th></tr></thead>
+      <tbody id="utb"><tr><td colspan="4" style="text-align:center;color:var(--muted);padding:20px">Memuat...</td></tr></tbody></table>
+    </div>
+  </div>
+
+  <!-- TOOLS -->
+  <div class="sec">
+    <div class="sec-title">Tools Optimasi</div>
+    <div class="card" style="display:flex;flex-direction:column;gap:10px">
+      <div>
+        <button class="btn-action" onclick="runFaststart()">⚡ Apply Faststart ke semua MP4</button>
+        <div class="action-desc">Pindahkan metadata MP4 ke depan file — MP4 langsung bisa stream tanpa buffering. Proses berjalan di background, tidak perlu menunggu.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HLS JOBS -->
+  <div class="sec">
+    <div class="sec-title">Status HLS Jobs</div>
+    <div class="twrap">
+      <table><thead><tr><th>File</th><th>Status</th><th>Update</th></tr></thead>
+      <tbody id="htb"><tr><td colspan="3" style="text-align:center;color:var(--muted);padding:20px">Belum ada job</td></tr></tbody></table>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div class="mover" id="pwm">
+  <div class="modal">
+    <h3>Ganti Password</h3>
+    <input type="password" id="pwi" placeholder="Password baru">
+    <div class="mbtns">
+      <button class="btn-cancel" onclick="closePw()">Batal</button>
+      <button class="btn-confirm" onclick="confirmPw()">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let me = null, pwTarget = null;
+window.addEventListener('DOMContentLoaded', async () => {
+  me = await fetch('/api/me').then(r=>r.json()).catch(()=>null);
+  loadUsers(); loadHlsJobs();
+  setInterval(loadHlsJobs, 5000);
+});
+
+async function loadUsers() {
+  const r = await fetch('/api/admin/users').catch(()=>null);
+  if (!r||!r.ok){document.getElementById('utb').innerHTML='<tr><td colspan="4" style="text-align:center;color:var(--err)">Gagal memuat</td></tr>';return}
+  const users = await r.json();
+  document.getElementById('utb').innerHTML = users.map(u=>`
+    <tr>
+      <td><strong>${esc(u.username)}</strong></td>
+      <td><span class="rbadge ${u.role}">${u.role}</span></td>
+      <td style="color:var(--muted)">${(u.created||'').slice(0,10)}</td>
+      <td>
+        <button class="btn-pw" onclick="openPw(${u.id})">🔑</button>
+        <button class="btn-del" onclick="delUser(${u.id},'${esc(u.username)}')"
+          ${me&&me.username===u.username?'disabled':''}>Hapus</button>
+      </td>
+    </tr>`).join('');
+}
+
+async function loadHlsJobs() {
+  const r = await fetch('/api/admin/hls-jobs').catch(()=>null);
+  if (!r||!r.ok) return;
+  const jobs = await r.json();
+  const tb = document.getElementById('htb');
+  if (!jobs.length){tb.innerHTML='<tr><td colspan="3" style="text-align:center;color:var(--muted);padding:20px">Belum ada job</td></tr>';return}
+  tb.innerHTML = jobs.map(j=>`
+    <tr>
+      <td style="max-width:300px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${esc(j.filepath)}">${esc(j.filepath.split('/').pop())}</td>
+      <td><span class="status-dot ${j.status}"></span>${j.status}</td>
+      <td style="color:var(--muted);font-size:11px">${(j.updated||'').replace('T',' ').slice(0,16)}</td>
+    </tr>`).join('');
+}
+
+async function addUser() {
+  const u=document.getElementById('nu').value.trim();
+  const p=document.getElementById('np').value;
+  const r=document.getElementById('nr').value;
+  if(!u||!p){toast('Username dan password wajib','err');return}
+  const res=await fetch('/api/admin/users',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:u,password:p,role:r})});
+  const d=await res.json();
+  if(res.ok){toast(`User "${u}" ditambahkan`,'ok');document.getElementById('nu').value='';document.getElementById('np').value='';loadUsers()}
+  else toast(d.error||'Gagal','err');
+}
+
+async function delUser(id, name) {
+  if(!confirm(`Hapus user "${name}"?`)) return;
+  const r=await fetch(`/api/admin/users/${id}`,{method:'DELETE'});
+  if(r.ok){toast(`User "${name}" dihapus`,'ok');loadUsers()}
+  else toast('Gagal hapus','err');
+}
+
+function openPw(id){pwTarget=id;document.getElementById('pwi').value='';document.getElementById('pwm').classList.add('show');document.getElementById('pwi').focus()}
+function closePw(){document.getElementById('pwm').classList.remove('show');pwTarget=null}
+async function confirmPw(){
+  const pw=document.getElementById('pwi').value;
+  if(!pw){toast('Password kosong','err');return}
+  const r=await fetch(`/api/admin/users/${pwTarget}/password`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:pw})});
+  if(r.ok){toast('Password diganti','ok');closePw()}else toast('Gagal','err');
+}
+
+async function runFaststart(){
+  const r=await fetch('/api/faststart',{method:'POST'});
+  if(r.ok) toast('Faststart berjalan di background...','ok');
+  else toast('Gagal','err');
+}
+
+let tt;
+function toast(msg,type='ok'){
+  const el=document.getElementById('toast');
+  el.textContent=(type==='ok'?'✓ ':'✗ ')+msg;
+  el.className=`toast show ${type}`;
+  clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('show'),3000);
+}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;')}
+</script>
+</body>
+</html>
